@@ -1,3 +1,11 @@
+# Tikset 0.11.1 public time source
+
+December 28, 2026. From one network, six pairs of requests to timeapi.io with the Tikset origin returned eight successful responses, two HTTP 502 responses and two five-second timeouts. The same failures occurred with and without the extra request ID. The nginx error pages lacked the cross-origin permission present on successful JSON responses.
+
+Checked [UTCTime](https://utctime.app/api) from the Tikset origin in Chrome, WebKit and Firefox. Across ten groups of three sequential requests, all 30 returned distinct, consistent timestamps. Median round trip was 56 ms and the slowest was 168 ms. Each group overlapped the two NTP-backed reference intervals measured immediately beforehand. This short comparison cannot establish long-term uptime or absolute UTC accuracy.
+
+---
+
 # Tikset 0.8.1 tab recovery
 
 November 23, 2026. Tested the built site in Chrome on Windows against the local time API with live NTP upstreams. A second tab covered the clock. Chrome reported the hidden, frozen, resumed and visible events in order.

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.11.1] - 2026-12-28
+
+- Replaced the intermittent timeapi.io comparison with UTCTime. The clock spaces requests to that service and backs off when a public provider reports a rate limit.
+
 ## [0.11.0] - 2026-12-28
 
 - Missing pages now have an interactive pocket watch. Steer the minute hand with a pointer or touch, wind the mechanism, or return directly to the clock.

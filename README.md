@@ -11,7 +11,7 @@ Missing pages return HTTP 404 with a pocket watch that uses local device time. M
 The page estimates the difference between a time server and the browser's elapsed-time clock. It advances that reference independently of operating-system clock corrections, then compares it with the device clock to report ahead/behind.
 
 - A same-origin Vercel Node.js endpoint references time.cloudflare.com over NTP, then supplies corrected handler-entry and response-generation timestamps.
-- Each minute, compare Cloudflare and NIST over NTP and verify the selected reference with a full eight-attempt burst. time.now and timeapi.io provide additional periodic checks.
+- Each minute, compare Cloudflare and NIST over NTP and verify the selected reference with a full eight-attempt burst. [Time.now](https://time.now/developer) and [UTCTime](https://utctime.app/api) provide additional periodic checks and HTTPS fallback.
 - Conflicting sources or ambiguous samples are reported instead of silently publishing a new reference.
 - The background watch follows the same corrected second as the digits. The small stopwatch turns throughout each check and settles when a result arrives.
 - The visible tick is scheduled at corrected second boundaries using foreground animation frames.

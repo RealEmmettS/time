@@ -36,9 +36,15 @@ export const ENDPOINTS = [
     utc: (data) => data.utc_datetime,
   },
   {
-    name: "timeapi.io",
-    url: "https://timeapi.io/api/time/current/zone?timeZone=UTC",
-    utc: (data) => data.dateTime?.replace(/Z$/, "") + "Z",
+    name: "utctime.app",
+    url: "https://utctime.app/api/now",
+    minInterval: 110, // Public plan allows 10 requests/second per IP.
+    quantum: 1,
+    parse({ unix_ms: ms, unix }) {
+      if (!Number.isSafeInteger(ms) || Math.floor(ms / 1000) !== unix)
+        throw new Error("Inconsistent UTC timestamp");
+      return ms;
+    },
   },
 ];
 
@@ -105,6 +111,8 @@ export class AtomicClockSync extends EventTarget {
     this._lastCrossCheck = -Infinity;
     this._controller = null;
     this._sequence = 0;
+    this._lastRequest = new Map();
+    this._retryAfter = new Map();
     this._inFlight = null;
     this._timer = null;
     this._probe = { mono: monotonic(), wall: wall() };
@@ -308,10 +316,14 @@ export class AtomicClockSync extends EventTarget {
   }
 
   async _syncEndpoint(endpoint, count, signal) {
+    if (this._retryAfter.get(endpoint) > this.monotonic())
+      throw new Error("Time source rate limited");
+    this._retryAfter.delete(endpoint);
     // Drain the warm-up body so the connection is reusable.
     try {
       await this._sample(endpoint, signal);
-    } catch {
+    } catch (error) {
+      if (this._retryAfter.has(endpoint)) throw error;
       /* Real samples decide availability. */
     }
     const samples = [];
@@ -320,8 +332,9 @@ export class AtomicClockSync extends EventTarget {
       signal?.throwIfAborted();
       try {
         samples.push(await this._sample(endpoint, signal));
-      } catch {
+      } catch (error) {
         signal?.throwIfAborted();
+        if (this._retryAfter.has(endpoint)) throw error;
         failed++;
         if (failed >= 2 && samples.length === 0) break;
       }
@@ -373,14 +386,32 @@ export class AtomicClockSync extends EventTarget {
   }
 
   async _fetchSample(endpoint, signal) {
+    // Pace the public API even across a warm-up or a second burst. Waiting
+    // must not be included in the measured network round trip.
+    const last = this._lastRequest.get(endpoint);
+    if (last !== undefined) {
+      const wait = last + endpoint.minInterval - this.monotonic();
+      if (wait > 0) await this.sleep(wait);
+      signal.throwIfAborted();
+    }
     const requestId = `t${++this._sequence}-${Math.random().toString(36).slice(2)}`;
     const url = `${endpoint.url}${endpoint.url.includes("?") ? "&" : "?"}requestId=${requestId}`;
     const sent = this.monotonic();
+    if (endpoint.minInterval) this._lastRequest.set(endpoint, sent);
     const response = await this.fetcher(url, {
       cache: "no-store",
       signal,
     });
     const headersAt = this.monotonic();
+    if (response.status === 429 && !endpoint.protocol) {
+      const daily = response.headers.get("x-utctime-daily-remaining") === "0";
+      const seconds = Number(
+        response.headers.get(daily ? "x-utctime-daily-reset" : "retry-after"),
+      );
+      const backoff =
+        seconds > 0 && Number.isFinite(seconds) ? Math.min(seconds, 86400) : 60;
+      this._retryAfter.set(endpoint, headersAt + backoff * 1000);
+    }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     if (Number(response.headers.get("age")) > 0)
       throw new Error("Cached timestamp");
@@ -410,6 +441,7 @@ export class AtomicClockSync extends EventTarget {
       quantum = stamp.quantum;
     } else {
       serverReceived = serverSent = endpoint.parse(data);
+      quantum = endpoint.quantum ?? 0;
     }
     // The local wall clock may be wrong by days or years; do not validate against it.
     if (

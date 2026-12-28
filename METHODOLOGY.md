@@ -34,7 +34,9 @@ After browser interval fusion, add the maximum upstream range reported in that s
 
 ## Sampling and selection
 
-Drain one warm-up response, then take eight sequential samples 50 ms apart from the selected reference endpoint. Try Vercel first, then time.now, then timeapi.io if no usable reference is obtained. Two initial failures stop an unavailable endpoint early. Cross-check endpoints receive a warm-up and two measurements. No parallel measurement traffic competes within a synchronization cycle.
+Drain one warm-up response, then take eight sequential samples with a 50 ms pause between measurements in the foreground. Try the two Vercel references first, then time.now, then utctime.app if no usable reference is obtained. Two initial failures stop an unavailable endpoint early. Cross-check endpoints receive a warm-up and two measurements. No parallel measurement traffic competes within a synchronization cycle.
+
+For [UTCTime](https://utctime.app/api), use the integer `unix_ms` value, check it against `unix` in seconds and allow a full millisecond for quantization. Every request has a unique URL and bypasses the browser cache. Space request starts by at least 110 ms per page, including warm-ups and hidden checks. The wait precedes the timing measurement. The [free limits](https://utctime.app/terms/) apply per IP across tabs and users. A public HTTP 429 ends that source’s burst. Skip it until the reported retry delay or daily reset has passed, defaulting to 60 seconds when no usable delay is available. This cooldown is local to the page.
 
 Intersect sample intervals in a common monotonic frame with an elapsed-time drift allowance. Require a unique maximum-overlap region supported by a strict majority of the attempted samples. A full burst needs at least five of eight, and a comparison needs both samples. Equal disjoint maxima are ambiguous. Allow zero, negative and touching intervals and retain the quantization floor. Report sample variation before rejection and show accepted and attempted counts.
 
