@@ -14,7 +14,7 @@ import {
 import { SecondScheduler } from "./second-scheduler.js";
 import { describeClock, duration } from "./diagnostics.js";
 import { mountClockHelp } from "./clock-help.js";
-import { prepareWithSegments, walkLineRanges } from "@chenglou/pretext";
+import { mountHands, mountStatusWatch } from "./watches/display.js";
 
 export class ClockDisplay {
   constructor(atomicSync) {
@@ -26,7 +26,6 @@ export class ClockDisplay {
     });
     this._lastRenderedSecond = -1;
     this._lastRenderedMinute = -1;
-    this._fontsReady = false;
 
     // DOM references (set in mount)
     this.els = {};
@@ -42,12 +41,15 @@ export class ClockDisplay {
       date: document.getElementById("clock-date"),
       statusDot: document.getElementById("sync-dot"),
       statusText: document.getElementById("sync-text"),
-      statusSource: document.getElementById("sync-source"),
+      checking: document.getElementById("sync-checking"),
       statusOffset: document.getElementById("sync-offset"),
-      statusTooltip: document.getElementById("sync-tooltip-text"),
       toggle: document.getElementById("toggle-24"),
     };
 
+    this.renderHands = mountHands(document.querySelector(".watch-watermark"));
+    this.animateCheck = mountStatusWatch(
+      document.querySelector(".sync-watch-deco"),
+    );
     mountClockHelp(document, navigator);
 
     // 12/24 toggle
@@ -70,6 +72,7 @@ export class ClockDisplay {
     this.sync.addEventListener("statuschange", (e) => {
       this._updateSyncStatus();
       this.scheduler.refresh();
+      this.animateCheck(e.detail.status === "syncing");
     });
 
     const syncBtn = document.getElementById("sync-btn");
@@ -105,11 +108,6 @@ export class ClockDisplay {
       this.sync.sync({ crossCheck: true });
     });
     this._updateSyncStatus();
-
-    document.fonts.ready.then(() => {
-      this._fontsReady = true;
-      this._resizeSyncPill();
-    });
 
     this.start();
   }
@@ -150,6 +148,8 @@ export class ClockDisplay {
     if (this.els.hours) this.els.hours.textContent = hours;
     if (this.els.minutes) this.els.minutes.textContent = minutes;
     if (this.els.seconds) this.els.seconds.textContent = seconds;
+
+    this.renderHands(date);
 
     if (this.els.ampm) {
       if (this.use24Hour) {
@@ -196,8 +196,27 @@ export class ClockDisplay {
       element.textContent = value;
       return true;
     };
-    const headlineChanged = this._statusHeadline !== copy.headline;
-    if (headlineChanged) {
+    const checking = info.status === "syncing";
+    this.els.checking.setAttribute("aria-hidden", String(!checking));
+    this.els.statusDot.classList.toggle("sync-pulse", checking);
+    const reveal = (element) => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      element.getAnimations().forEach((animation) => animation.cancel());
+      element.animate([{ opacity: copy.fresh ? 0.4 : 0.78 }, { opacity: 1 }], {
+        duration: 180,
+        easing: "ease-out",
+      });
+    };
+    if (this._statusHeadline !== copy.headline) {
+      // Numbers may drift by a millisecond each tick. Fade changes of meaning only.
+      const kind = copy.headline.match(/(ahead|behind)$/)?.[0] ?? copy.headline;
+      if (this._headlineKind && this._headlineKind !== kind)
+        reveal(this.els.statusText);
+      this._headlineKind = kind;
+      this.els.statusText.style.setProperty(
+        "--characters",
+        Math.max(24, copy.headline.length),
+      );
       this._statusHeadline = copy.headline;
       const measurement = copy.headline.match(/^(\d+(?:\.\d+)?) (ms|s)( .+)$/);
       if (measurement) {
@@ -213,12 +232,6 @@ export class ClockDisplay {
         set("sync-text", copy.headline);
       }
     }
-    const sourceChanged = set(
-      "sync-source",
-      info.status === "syncing"
-        ? "Computer clock · checking"
-        : "Computer clock",
-    );
     const offsetChanged = set(
       "sync-offset",
       info.hasReference
@@ -229,20 +242,13 @@ export class ClockDisplay {
             : "Recheck needed."
         : "Uncorrected device time",
     );
-    this.els.statusDot.classList.remove(
-      "bg-green-500",
-      "bg-yellow-500",
-      "bg-red-500",
-    );
-    this.els.statusDot.classList.add(
+    if (offsetChanged) reveal(this.els.statusOffset);
+    this.els.statusDot.dataset.color =
       info.status === "conflict" || info.status === "error"
-        ? "bg-red-500"
-        : copy.fresh && info.status !== "syncing"
-          ? "bg-green-500"
-          : "bg-yellow-500",
-    );
-    if (this._fontsReady && (headlineChanged || sourceChanged || offsetChanged))
-      this._resizeSyncPill();
+        ? "red"
+        : copy.fresh && !checking
+          ? "green"
+          : "yellow";
     if (!panelOpen) return;
     set("diagnostic-summary", copy.summary);
     set("diagnostic-action", copy.action);
@@ -324,33 +330,5 @@ export class ClockDisplay {
     );
     document.getElementById("sync-recheck").disabled =
       info.status === "syncing";
-  }
-
-  /** Measure the status text so CSS can keep it clear of the watch band. */
-  _resizeSyncPill() {
-    const syncBtn = document.getElementById("sync-btn");
-    if (!syncBtn || !this.els.statusText) return;
-
-    let maxWidth = 0;
-    for (const el of [
-      this.els.statusText,
-      this.els.statusSource,
-      this.els.statusOffset,
-    ]) {
-      const style = getComputedStyle(el);
-      if (!style.font || !el.textContent) continue;
-      const headline = el === this.els.statusText;
-      const text = headline ? el.textContent.toUpperCase() : el.textContent;
-      const prepared = prepareWithSegments(text, style.font);
-      walkLineRanges(prepared, Infinity, (line) => {
-        const tracking = (parseFloat(style.letterSpacing) || 0) * text.length;
-        maxWidth = Math.max(
-          maxWidth,
-          line.width + tracking + (headline ? 18 : 0),
-        );
-      });
-    }
-
-    syncBtn.style.setProperty("--status-width", `${Math.ceil(maxWidth)}px`);
   }
 }

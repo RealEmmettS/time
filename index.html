@@ -43,15 +43,19 @@
           <div
             id="sync-source"
             class="font-mono text-[10px] font-semibold text-outline leading-tight relative z-10"
-          ></div>
-          <div class="flex items-center gap-2 relative z-10">
+          >
+            Computer clock<span id="sync-checking" aria-hidden="true">
+              · checking</span
+            >
+          </div>
+          <div class="sync-reading flex items-center gap-2 relative z-10">
             <div
               id="sync-dot"
-              class="w-2.5 h-2.5 bg-yellow-500 sync-pulse flex-shrink-0"
+              class="w-2.5 h-2.5 bg-yellow-500 flex-shrink-0"
             ></div>
             <span
               id="sync-text"
-              class="font-mono text-xs font-bold tracking-[0.02em] uppercase"
+              class="font-mono text-xs font-bold tracking-[0.01em] uppercase"
               >WAITING</span
             >
           </div>
@@ -59,12 +63,7 @@
             id="sync-offset"
             class="font-mono text-[10px] font-semibold text-outline leading-tight relative z-10"
           ></div>
-          <img
-            src="/watch-band.svg"
-            alt=""
-            aria-hidden="true"
-            class="sync-watch-deco"
-          />
+          <span class="sync-watch-deco" aria-hidden="true"></span>
         </button>
         <!-- Diagnostics disclosure; controls remain mounted during updates -->
         <div
@@ -168,12 +167,14 @@
             <!-- Time Display — stacks on narrow portrait, inline on wider -->
             <div class="clock-container clock-digits font-bold">
               <!-- Watch watermark -->
-              <img
-                src="/watch-side-view.svg"
-                alt=""
-                aria-hidden="true"
-                class="watch-watermark"
-              />
+              <div class="watch-watermark" aria-hidden="true">
+                <img
+                  src="/watch-side-view.svg?v=2"
+                  alt=""
+                  width="640"
+                  height="800"
+                />
+              </div>
               <!-- HH:MM row -->
               <div class="clock-row">
                 <span id="clock-hours" class="clock-time">--</span>

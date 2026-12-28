@@ -11,6 +11,7 @@ The page estimates the difference between a time server and the browser's elapse
 - A same-origin Vercel Node.js endpoint references time.cloudflare.com over NTP, then supplies corrected handler-entry and response-generation timestamps.
 - Each minute, compare Cloudflare and NIST over NTP and verify the selected reference with a full eight-attempt burst. time.now and timeapi.io provide additional periodic checks.
 - Conflicting sources or ambiguous samples are reported instead of silently publishing a new reference.
+- The background watch follows the same corrected second as the digits. The small stopwatch turns throughout each check and settles when a result arrives.
 - The visible tick is scheduled at corrected second boundaries using foreground animation frames.
 - The diagnostics explain computer-clock difference, both network paths, upstream uncertainty, freshness, source agreement, and browser scheduling. OS-specific setup help shows Windows, macOS, or Linux instructions one at a time.
 - The existing responsive clock, timezone handling, branding, and saved 12/24-hour preference are preserved.
@@ -46,7 +47,7 @@ This HTTPS endpoint cannot replace the NTP server configured in Windows. The web
 
 ## Stack
 
-Vanilla JavaScript ES modules, Vite, Tailwind CSS, and Pretext for responsive text sizing. Both font families load through the hosted stylesheets from cdn.shaughv.com, following the [live CDN defaults](https://cdn.shaughv.com/tree.json). Makira is used for body text, the date, and time badges. Geist Mono is used for clock digits and status labels. System sans-serif and monospace stacks provide fallbacks.
+Vanilla JavaScript ES modules, Vite and Tailwind CSS with container queries for responsive text sizing. Both font families load through the hosted stylesheets from cdn.shaughv.com, following the [live CDN defaults](https://cdn.shaughv.com/tree.json). Makira is used for body text, the date, and time badges. Geist Mono is used for clock digits and status labels. System sans-serif and monospace stacks provide fallbacks.
 
 The four-font comparison and decision to retain Geist Mono are recorded in [ADR 0001](docs/adr/0001-retain-geist-mono-for-clock-display.md).
 

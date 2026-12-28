@@ -26,7 +26,4 @@ export default defineConfig({
   server: {
     open: true,
   },
-  optimizeDeps: {
-    include: ["@chenglou/pretext"],
-  },
 });

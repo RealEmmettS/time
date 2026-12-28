@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.0] - 2026-12-28
+
+- Keep the clock card steady as its status changes. The strap reveals a stopwatch that turns throughout each check, then folds back into place. Reduced motion keeps the illustration still.
+- Set all three background watch hands from the same corrected second as the digital clock.
+
 ## [0.8.4] - 2026-11-24
 
 - Fit the clock, date, and controls to the visible screen as a phone rotates or its browser toolbar changes height. The watch background reaches the screen edges and the diagnostics panel scrolls independently.
