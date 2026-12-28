@@ -1,6 +1,6 @@
 {
   "name": "atomic-time",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "description": "Network-corrected time for setting watches and checking computer clocks",
@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "check": "prettier --check \"src/**/*.{js,css}\" \"api/**/*.js\" \"server/**/*.js\" \"tests/**/*.js\" \"scripts/**/*.mjs\" index.html"
+    "check": "prettier --check \"src/**/*.{js,css}\" \"api/**/*.js\" \"server/**/*.js\" \"tests/**/*.js\" \"scripts/**/*.mjs\" index.html 404.html vite.config.js"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.2",

@@ -1,0 +1,240 @@
+<!-- Copyright QubeTX — tikset.com -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f6f6f6" />
+    <title>404 · Page not found — ATOMIC TIME</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://cdn.shaughv.com" crossorigin />
+    <link
+      href="https://cdn.shaughv.com/fonts/makira/makira.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.shaughv.com/fonts/geist-mono/geist-mono.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/lost.css" />
+  </head>
+  <body class="lost dot-grid">
+    <main>
+      <div class="lost-number">
+        <span aria-hidden="true">4</span>
+        <button
+          id="wind"
+          type="button"
+          aria-label="Wind the watch"
+          aria-describedby="hint"
+          disabled
+        >
+          <svg
+            id="pocket"
+            viewBox="-180 -180 360 360"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            fill="none"
+            stroke="#1e2924"
+            stroke-width="3"
+            stroke-linejoin="round"
+          >
+            <defs>
+              <linearGradient id="silver" x1="0" y1=".1" x2=".97" y2=".48">
+                <stop stop-color="#9b9d8e" />
+                <stop offset=".18" stop-color="#fffef0" />
+                <stop offset=".43" stop-color="#c9c9b9" />
+                <stop offset=".65" stop-color="#858f87" />
+                <stop offset=".84" stop-color="#fbf8e4" />
+                <stop offset="1" stop-color="#b4b3a6" />
+              </linearGradient>
+              <linearGradient id="brass" x2=".2" y2="1">
+                <stop stop-color="#ffe5a2" />
+                <stop offset="1" stop-color="#ba8036" />
+              </linearGradient>
+              <linearGradient id="crystal" x2=".72" y2="1">
+                <stop stop-color="white" stop-opacity=".32" />
+                <stop offset=".46" stop-color="white" stop-opacity="0" />
+                <stop offset="1" stop-color="#425444" stop-opacity=".07" />
+              </linearGradient>
+              <pattern
+                id="flutes"
+                width="5"
+                height="6"
+                patternUnits="userSpaceOnUse"
+              >
+                <path d="M1 0V6" stroke-width="1.6" />
+                <path d="M3 0V6" stroke="#fffbe6" stroke-width="1" />
+              </pattern>
+              <g id="five">
+                <path d="M0-132v7" stroke-width="2.6" />
+                <path d="M0-132v7" stroke-width="2.6" transform="rotate(6)" />
+                <path d="M0-132v7" stroke-width="2.6" transform="rotate(12)" />
+                <path d="M0-132v7" stroke-width="2.6" transform="rotate(18)" />
+                <path d="M0-132v7" stroke-width="2.6" transform="rotate(24)" />
+                <path d="M0-133v15" stroke-width="5" />
+              </g>
+              <g id="quarter">
+                <use href="#five" />
+                <use href="#five" transform="rotate(30)" />
+                <use href="#five" transform="rotate(60)" />
+              </g>
+              <g id="screw" stroke-width="1.6">
+                <circle r="4.5" fill="url(#silver)" />
+                <path d="M-3 0H3" />
+              </g>
+              <clipPath id="window">
+                <path
+                  id="opening"
+                  d="M-62 39 Q0 12 62 39 L61 54 Q0 114 -61 54Z"
+                />
+              </clipPath>
+            </defs>
+            <!-- The winding stem, knurled crown and hinged bow sit behind the case. -->
+            <g fill="url(#silver)" stroke-width="4">
+              <g id="bow">
+                <path
+                  fill-rule="evenodd"
+                  d="M-10-156C-64-168-47-222 0-222S64-168 10-156ZM-10-167C-50-178-34-212 0-212S50-178 10-167Z"
+                />
+                <path
+                  d="M-40-193Q-31-218 3-218"
+                  fill="none"
+                  stroke="#fffde9"
+                  stroke-width="2"
+                />
+              </g>
+              <path d="M-12-148v-32h24v32Z" />
+              <g id="crown">
+                <rect x="-21" y="-190" width="42" height="22" rx="5" />
+                <rect
+                  x="-20"
+                  y="-189"
+                  width="40"
+                  height="20"
+                  rx="4"
+                  stroke="none"
+                  fill="url(#flutes)"
+                />
+                <path d="M-16-187h32" stroke="#ffffed" stroke-width="1.5" />
+              </g>
+              <rect x="-18" y="-166" width="36" height="17" rx="3" />
+              <path d="M-16-160h32" stroke-width="2" />
+              <circle cy="5" r="158" fill="#62685e" />
+              <circle r="158" />
+              <circle r="151" stroke-width="2" />
+              <circle r="146" fill="#243d33" />
+              <circle r="141" fill="#fff8e6" stroke-width="2" />
+            </g>
+            <circle r="136" stroke-width="1.2" />
+            <circle r="113" stroke="#9d9479" stroke-width="1" />
+            <use href="#quarter" />
+            <use href="#quarter" transform="rotate(90)" />
+            <use href="#quarter" transform="rotate(180)" />
+            <use href="#quarter" transform="rotate(270)" />
+            <g fill="#1e2924" text-anchor="middle" stroke="none">
+              <g class="indices">
+                <text y="-85">12</text>
+                <text x="97" y="10">3</text>
+                <text y="108">6</text>
+                <text x="-97" y="10">9</text>
+              </g>
+              <text class="maker" y="-58">TIKSET</text>
+              <path d="M-14-46h28" stroke="#1e2924" stroke-width="2" />
+            </g>
+            <!-- A window through the enamel exposes the gear train. -->
+            <use href="#opening" fill="#1d3127" stroke-width="5" />
+            <g clip-path="url(#window)">
+              <g id="train"></g>
+              <path
+                d="M-70 31L-39 54H39L70 31V42L41 61H-41L-70 42Z"
+                fill="url(#silver)"
+                stroke-width="2"
+              />
+              <use href="#screw" x="-40" y="57" />
+              <use href="#screw" y="57" />
+              <use href="#screw" x="40" y="57" />
+            </g>
+            <use href="#opening" stroke="#c9ad70" stroke-width="1.5" />
+            <use href="#screw" transform="translate(-68 -68) rotate(-42)" />
+            <use href="#screw" transform="translate(68 -68) rotate(42)" />
+            <g id="local-hour" transform="rotate(300)">
+              <path fill="#19382a" d="M-6 12L-8-56 0-79 8-56 6 12Z" />
+              <path stroke="#fff4cb" stroke-width="6" d="M0-56v35" />
+            </g>
+            <g id="pointer-minute" transform="rotate(60)">
+              <path fill="#1d3e2d" d="M-4.5 17L-5.5-99 0-121 5.5-99 4.5 17Z" />
+              <path d="M0-99v76" stroke="#38ee65" stroke-width="4.5" />
+            </g>
+            <g
+              id="local-second"
+              transform="rotate(170)"
+              stroke="#d34420"
+              stroke-width="2.7"
+            >
+              <path d="M0-132V40" />
+              <circle cy="30" r="6" fill="#fff7da" />
+            </g>
+            <circle r="9" fill="url(#brass)" />
+            <circle r="3" fill="#20382b" />
+            <circle fill="url(#crystal)" r="140" stroke="none" />
+            <path
+              d="M-135-69A152 152 0 0 1-42-146"
+              stroke="#fffdf1"
+              stroke-width="3"
+            />
+          </svg>
+        </button>
+        <span aria-hidden="true">4</span>
+      </div>
+      <h1><span class="sr-only">404 · </span>Page not found</h1>
+      <p id="hint">This address doesn’t lead to a page.</p>
+      <a href="/" class="return-link brutalist-shadow-sm">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M18 10H2m7-7-7 7 7 7" />
+        </svg>
+        Back to the clock
+      </a>
+    </main>
+    <footer>
+      <a
+        href="https://shaughv.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="SHAUGHV"
+      >
+        <img
+          src="https://cdn.shaughv.com/brand/shaughv/logos/SHAUGHV-Official.svg"
+          alt=""
+        />
+      </a>
+      <button type="button" id="motion" hidden>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M2 1h4v12H2zm7 0h4v12H9z" />
+          <path d="M2 1l11 6-11 6z" />
+        </svg>
+        <span>Pause motion</span>
+      </button>
+    </footer>
+    <script type="module" src="/src/lost.js"></script>
+  </body>
+</html>

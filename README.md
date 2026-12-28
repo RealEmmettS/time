@@ -4,6 +4,8 @@ Network-corrected time for setting watches, with a separate check of your comput
 
 Built by [SHAUGHV](https://shaughv.com) / [QubeTX](https://qubetx.com).
 
+Missing pages return HTTP 404 with a pocket watch that uses local device time. Move the pointer or drag on the dial to steer its minute hand. Click, tap, or press Space on the watch to wind it. Motion can be paused and starts paused when reduced motion is preferred.
+
 ## What the clock measures
 
 The page estimates the difference between a time server and the browser's elapsed-time clock. It advances that reference independently of operating-system clock corrections, then compares it with the device clock to report ahead/behind.

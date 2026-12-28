@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.11.0] - 2026-12-28
+
+- Missing pages now have an interactive pocket watch. Steer the minute hand with a pointer or touch, wind the mechanism, or return directly to the clock.
+
 ## [0.10.0] - 2026-12-28
 
 - Read a plain-language clock result, get sync help for your device, or check one set of measurements at a time. The card keeps the clock and Check again visible without dropdowns.
