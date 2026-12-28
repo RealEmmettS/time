@@ -12,6 +12,18 @@ test("select desktop OS using available browser hints", () => {
   assert.equal(detectPlatform({ platform: "MacIntel" }), "macos");
   assert.equal(detectPlatform({ platform: "Linux x86_64" }), "linux");
 });
+test("tablets can report a mobile system even with desktop browsing enabled", () => {
+  for (const platform of ["Android", "iOS"]) {
+    assert.equal(
+      detectPlatform({
+        userAgentData: { platform, mobile: false },
+        userAgent: "Linux",
+      }),
+      "mobile",
+    );
+  }
+  assert.equal(detectPlatform({ platform: "iPad" }), "mobile");
+});
 test("mobile, desktop-mode iPad, ChromeOS and unknown browsers do not get incorrect desktop commands", () => {
   assert.equal(detectPlatform({ userAgent: "Linux; Android 15" }), "mobile");
   assert.equal(

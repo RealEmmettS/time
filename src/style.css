@@ -565,6 +565,9 @@
 .panel-nav [aria-selected="true"] {
   color: var(--color-on-surface);
 }
+.panel-nav [role="tab"]:focus-visible {
+  outline-offset: -6px;
+}
 .panel-nav [aria-selected="true"]::after {
   content: "";
   position: absolute;
@@ -733,42 +736,101 @@
   padding-block: 0.4rem;
   border-bottom: 1px solid #d1d4d3;
 }
+/* Keep the instructions in focus. Device choices occupy a separate page. */
+#help-panel {
+  height: 100%;
+}
+#clock-help {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.help-header,
+.help-header h2,
+#server-guide {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.help-header {
+  margin-block: -0.5rem 0.375rem;
+  justify-content: space-between;
+}
+.help-header h2 {
+  font-size: 1.125rem;
+}
+.help-header svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.device-action {
+  min-height: 2.5rem;
+  color: var(--color-accent-dim);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding-inline: 0.25rem;
+}
 #clock-help-platform {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 0.9fr 1fr;
-  border: 1px solid;
-  margin-bottom: 0.5rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
 }
 #clock-help-platform button {
-  font-size: 0.8125rem;
-  min-height: 2.25rem;
-}
-#clock-help-platform button + button {
-  border-left: 1px solid var(--color-on-surface);
+  min-height: 3.5rem;
+  border: 1px solid #9ca29f;
 }
 #clock-help-platform [aria-pressed="true"] {
-  background: var(--color-on-surface);
-  color: white;
+  border: 2px solid;
+  background: #eaffef;
 }
-#clock-help-platform [aria-pressed="true"]:focus-visible {
-  outline-color: var(--color-accent);
-  outline-offset: -4px;
+#clock-help-platform [aria-pressed="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.875rem;
+  margin-right: 0.625rem;
+  border: solid var(--color-accent-dark);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
-#clock-help ol {
-  list-style: decimal;
-  padding-left: 1.4rem;
+#clock-help-platform button:focus-visible {
+  outline-offset: -5px;
 }
-#clock-help li::marker {
-  font-weight: 700;
+#clock-help-content {
+  display: grid;
+  gap: 0.625rem;
+  margin-bottom: 0.625rem;
 }
-#clock-help li + li {
-  margin-top: 0.25rem;
+#clock-help-content li {
+  padding-left: 1.875rem;
+  position: relative;
+  text-wrap: balance;
+}
+#clock-help-content li::before {
+  content: counter(list-item);
+  position: absolute;
+  left: 0;
+  top: 0.0625rem;
+  width: 1.1875rem;
+  text-align: center;
+  font: bold 0.75rem/1.1875rem var(--font-mono);
+  color: var(--color-on-surface);
+  background: #eaedeb;
+}
+#clock-help-content strong {
+  color: var(--color-on-surface);
 }
 #server-guide {
-  margin-top: 0.5rem;
-  padding: 0.5rem 1.6rem 0.25rem 0;
-  font-size: 0.875rem;
+  margin-block: auto -0.75rem;
+  padding: 0 1.6rem 0 0;
+  min-height: 2.5rem;
+  font-size: 0.8125rem;
   border-top: 1px solid #d1d4d3;
+}
+#server-guide::after {
+  right: 0.25rem;
 }
 #server-content pre {
   white-space: pre-wrap;
@@ -814,6 +876,20 @@
 
 /* Keep the plain-language result together even on short screens. */
 @media (max-height: 600px) and (max-width: 799px), (max-height: 380px) {
+  .help-header {
+    margin-bottom: 0;
+  }
+  #clock-help-content {
+    gap: 0.375rem;
+    margin-bottom: 0.375rem;
+  }
+  #server-guide {
+    margin-bottom: -0.5rem;
+    min-height: 2.25rem;
+  }
+  #clock-help-platform button {
+    min-height: 2.875rem;
+  }
   .panel-body {
     padding-block: 0.5rem;
     font-size: 0.8125rem;

@@ -3,16 +3,17 @@
 export function detectPlatform(nav = {}) {
   const ua = nav.userAgent || "";
   const platform = nav.userAgentData?.platform || nav.platform || "";
+  const device = platform + " " + ua;
   if (
-    /iPhone|iPad|iPod/i.test(ua) ||
+    /iPhone|iPad|iPod|iOS|Android/i.test(device) ||
+    nav.userAgentData?.mobile ||
     (/Mac/i.test(platform) && nav.maxTouchPoints > 1)
   )
     return "mobile";
-  if (/Android/i.test(ua) || nav.userAgentData?.mobile) return "mobile";
-  if (/Windows|Win32|Win64/i.test(platform + " " + ua)) return "windows";
-  if (/Mac/i.test(platform + " " + ua)) return "macos";
-  if (/CrOS/i.test(ua)) return "unknown";
-  if (/Linux/i.test(platform + " " + ua)) return "linux";
+  if (/Windows|Win32|Win64/i.test(device)) return "windows";
+  if (/Mac/i.test(device)) return "macos";
+  if (/CrOS|Chrome OS/i.test(device)) return "unknown";
+  if (/Linux/i.test(device)) return "linux";
   return "unknown";
 }
 
@@ -20,8 +21,11 @@ export const CLOCK_HELP = {
   windows: {
     title: "Windows",
     steps: [
-      "In Settings → Time & language, open Date & time and turn on Set time automatically.",
-      "Select Sync now under Additional settings. Then check again here.",
+      [
+        "In Settings, open",
+        "Time\u00a0&\u00a0language → Date\u00a0&\u00a0time",
+      ],
+      ["Turn on Set time automatically, then select", "Sync now"],
     ],
     services: [
       {
@@ -43,8 +47,8 @@ export const CLOCK_HELP = {
   macos: {
     title: "macOS",
     steps: [
-      "In System Settings, open General and choose Date & Time.",
-      "Turn on automatic date and time. Then check again here.",
+      ["In System Settings, open", "General → Date & Time"],
+      ["Turn on", "Set time and date automatically"],
     ],
     services: [
       {
@@ -66,8 +70,8 @@ export const CLOCK_HELP = {
   linux: {
     title: "Linux",
     steps: [
-      "Open Date & Time in Settings. Turn on automatic date and time.",
-      "Wait a moment and check again here.",
+      ["In Settings, look for", "Date & Time"],
+      ["Turn on", "Automatic Date & Time"],
     ],
     code: "timedatectl status\nsystemctl is-active systemd-timesyncd chronyd chrony",
     services: [
@@ -91,72 +95,71 @@ export const CLOCK_HELP = {
     ],
   },
   mobile: {
-    title: "Mobile device",
+    title: "Phone or tablet",
     steps: [
-      "Open Settings and search for Date & Time.",
-      "Turn on automatic date and time. Then check again here.",
-    ],
-    links: [],
-  },
-  unknown: {
-    title: "Choose your operating system",
-    steps: [
-      "Choose your device above to see how to set its clock automatically.",
+      ["Open Settings and search for", "Date & Time"],
+      ["Choose the option to set the time", "automatically"],
     ],
     links: [],
   },
 };
 
-export function mountClockHelp(document, nav) {
+export function renderClockHelp(document, platform) {
   const systems = document.querySelectorAll("[data-platform]");
   const content = document.getElementById("clock-help-content");
   const server = document.getElementById("server-content");
   const guide = document.getElementById("server-guide");
 
-  function render(platform) {
-    const help = CLOCK_HELP[platform];
-    for (const system of systems) {
-      system.setAttribute(
-        "aria-pressed",
-        String(system.dataset.platform === platform),
-      );
-    }
-    content.replaceChildren();
-    server.replaceChildren();
-    const add = (parent, tag, text) => {
-      const node = document.createElement(tag);
-      node.textContent = text;
-      parent.append(node);
-      return node;
-    };
-    const list = add(content, "ol", "");
-    help.steps.forEach((step) => add(list, "li", step));
-    guide.hidden = !help.services;
-    if (help.services) {
-      add(server, "h2", help.title + " time server");
-      if (help.code) {
-        add(
-          server,
-          "p",
-          "Use these commands to identify your current time service. Configure only the one already running.",
-        );
-        add(server, "pre", help.code);
-      }
-      for (const service of help.services) {
-        if (help.services.length > 1) add(server, "h3", service.title);
-        add(server, "p", service.text);
-        if (service.code) add(server, "pre", service.code);
-      }
-      for (const [label, url] of help.links) {
-        const link = add(server, "a", label);
-        link.href = url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-      }
-    }
-  }
+  const help = CLOCK_HELP[platform];
+  document.querySelector("#devices [data-back]").hidden = !help;
+  if (!help) return;
+  document.getElementById("device-name").textContent = help.title;
+  document
+    .getElementById("phone-icon")
+    .toggleAttribute("hidden", platform !== "mobile");
+  document
+    .getElementById("desktop-icon")
+    .toggleAttribute("hidden", platform === "mobile");
   for (const system of systems) {
-    system.addEventListener("click", () => render(system.dataset.platform));
+    system.setAttribute(
+      "aria-pressed",
+      String(system.dataset.platform === platform),
+    );
   }
-  render(detectPlatform(nav));
+  content.replaceChildren();
+  server.replaceChildren();
+  const add = (parent, tag, text) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  };
+  for (const [instruction, setting] of help.steps) {
+    const step = add(content, "li", instruction + " ");
+    add(step, "strong", setting);
+    step.append(".");
+  }
+  guide.hidden = !help.services;
+  if (help.services) {
+    add(server, "h2", help.title + " time server");
+    if (help.code) {
+      add(
+        server,
+        "p",
+        "Use these commands to identify your current time service. Configure only the one already running.",
+      );
+      add(server, "pre", help.code);
+    }
+    for (const service of help.services) {
+      if (help.services.length > 1) add(server, "h3", service.title);
+      add(server, "p", service.text);
+      if (service.code) add(server, "pre", service.code);
+    }
+    for (const [label, url] of help.links) {
+      const link = add(server, "a", label);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
 }

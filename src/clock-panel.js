@@ -1,6 +1,6 @@
 // Copyright QubeTX — tikset.com
 
-import { mountClockHelp } from "./clock-help.js";
+import { detectPlatform, renderClockHelp } from "./clock-help.js";
 import { duration } from "./diagnostics.js";
 
 const byId = (id) => document.getElementById(id);
@@ -37,13 +37,18 @@ export function mountClockPanel({ refresh, recheck }) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let selected = tabs[0];
 
-  mountClockHelp(document, navigator);
+  let platform = detectPlatform(navigator);
+  renderClockHelp(document, platform);
 
   function showPage(tab, detail = null) {
     const page = byId(tab.getAttribute("aria-controls"));
     if (tab !== tabs[0]) {
+      const start =
+        page.id === "help-panel" && platform === "unknown"
+          ? byId("devices")
+          : page.firstElementChild;
       for (const child of page.children) {
-        child.hidden = child !== (detail || page.firstElementChild);
+        child.hidden = child !== (detail || start);
       }
     }
     body.scrollTop = 0;
@@ -102,12 +107,22 @@ export function mountClockPanel({ refresh, recheck }) {
     });
   });
 
+  for (const device of panel.querySelectorAll("[data-platform]")) {
+    device.addEventListener("click", () => {
+      platform = device.dataset.platform;
+      renderClockHelp(document, platform);
+      showPage(selected);
+      byId("change-device").focus({ preventScroll: true });
+    });
+  }
+
   for (const link of panel.querySelectorAll("[data-page]")) {
     const detail = byId(link.dataset.page);
     const back = detail.querySelector("[data-back]");
     link.addEventListener("click", () => {
       showPage(selected, detail);
-      back.focus({ preventScroll: true });
+      const current = detail.querySelector('[aria-pressed="true"]');
+      (current || back).focus({ preventScroll: true });
     });
     back.addEventListener("click", () => {
       showPage(selected);

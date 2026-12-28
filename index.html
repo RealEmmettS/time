@@ -142,25 +142,59 @@
                 hidden
               >
                 <div id="clock-help">
-                  <div
-                    id="clock-help-platform"
-                    role="group"
-                    aria-label="Instructions for your device"
-                  >
-                    <button data-platform="windows">Windows</button>
-                    <button data-platform="macos">macOS</button>
-                    <button data-platform="linux">Linux</button>
-                    <button data-platform="mobile">Mobile</button>
+                  <div class="help-header">
+                    <h2>
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path
+                          id="desktop-icon"
+                          d="M2 3h20v14H2zM9 17v4m6-4v4m-9 0h12"
+                        />
+                        <path
+                          id="phone-icon"
+                          d="M6 2h12v20H6zM10 19h4"
+                          hidden
+                        />
+                      </svg>
+                      <span id="device-name"></span>
+                    </h2>
+                    <button
+                      id="change-device"
+                      class="device-action"
+                      data-page="devices"
+                    >
+                      Change device
+                    </button>
                   </div>
-                  <div id="clock-help-content"></div>
+                  <ol id="clock-help-content" role="list"></ol>
                   <button
                     id="server-guide"
                     class="page-link"
                     data-page="server-settings"
                   >
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path
+                        d="M2 7h5m5 0h10M2 17h10m5 0h5M7 4h5v6H7zM12 14h5v6h-5z"
+                      />
+                    </svg>
                     Time server settings
                   </button>
                 </div>
+                <section id="devices" hidden>
+                  <div class="help-header">
+                    <h2 id="device-title">Choose a device</h2>
+                    <button class="device-action" data-back>Cancel</button>
+                  </div>
+                  <div
+                    id="clock-help-platform"
+                    role="group"
+                    aria-labelledby="device-title"
+                  >
+                    <button data-platform="windows">Windows</button>
+                    <button data-platform="macos">macOS</button>
+                    <button data-platform="linux">Linux</button>
+                    <button data-platform="mobile">Phone or tablet</button>
+                  </div>
+                </section>
                 <section id="server-settings" hidden>
                   <button class="back-link" data-back>Sync help</button>
                   <div id="server-content"></div>
