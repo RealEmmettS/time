@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.11.2] - 2026-12-28
+
+- Keep the 24-hour switch and clock in sync across reloads, including after clearing site data. The clock starts in 12-hour mode when browser storage is unavailable.
+
 ## [0.11.1] - 2026-12-28
 
 - Replaced the intermittent timeapi.io comparison with UTCTime. The clock spaces requests to that service and backs off when a public provider reports a rate limit.

@@ -12,6 +12,10 @@ import {
   getUtcOffsetString,
 } from "./timezone.js";
 import { SecondScheduler } from "./second-scheduler.js";
+import {
+  read24HourPreference,
+  save24HourPreference,
+} from "./hour-preference.js";
 import { describeClock } from "./diagnostics.js";
 import { mountClockPanel, updateClockPanel } from "./clock-panel.js";
 import { mountHands, mountStatusWatch } from "./watches/display.js";
@@ -51,20 +55,15 @@ export class ClockDisplay {
       document.querySelector(".sync-watch-deco"),
     );
 
-    // 12/24 toggle
+    // Restore both the switch and the display before the first tick.
+    this.use24Hour = read24HourPreference();
     if (this.els.toggle) {
+      this.els.toggle.checked = this.use24Hour;
       this.els.toggle.addEventListener("change", () => {
         this.use24Hour = this.els.toggle.checked;
-        localStorage.setItem("use24Hour", this.use24Hour);
+        save24HourPreference(this.use24Hour);
         this._forceUpdate();
       });
-    }
-
-    // Load saved preference
-    const saved = localStorage.getItem("use24Hour");
-    if (saved === "true") {
-      this.use24Hour = true;
-      if (this.els.toggle) this.els.toggle.checked = true;
     }
 
     // Listen for sync status changes
