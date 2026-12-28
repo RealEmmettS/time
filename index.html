@@ -34,128 +34,237 @@
     <div class="clock-page dot-grid">
       <!-- Clock diagnosis — click, tap, or use the keyboard for details -->
       <div id="sync-container" class="relative z-50 self-end shrink-0">
-        <button
-          id="sync-btn"
-          class="relative overflow-hidden grid items-center gap-y-1 border-2 border-on-surface bg-white px-3 py-2.5 brutalist-shadow-sm cursor-pointer text-left"
-          aria-expanded="false"
-          aria-controls="sync-tooltip"
-        >
-          <div
-            id="sync-source"
-            class="font-mono text-[10px] font-semibold text-outline leading-tight relative z-10"
+        <div id="sync-frame">
+          <button
+            id="sync-btn"
+            class="relative overflow-hidden grid items-center gap-y-1 border-2 border-on-surface bg-white px-3 py-2.5 brutalist-shadow-sm cursor-pointer text-left"
+            aria-expanded="false"
+            aria-controls="sync-tooltip"
           >
-            Computer clock<span id="sync-checking" aria-hidden="true">
-              · checking</span
-            >
-          </div>
-          <div class="sync-reading flex items-center gap-2 relative z-10">
             <div
-              id="sync-dot"
-              class="w-2.5 h-2.5 bg-yellow-500 flex-shrink-0"
-            ></div>
-            <span
-              id="sync-text"
-              class="font-mono text-xs font-bold tracking-[0.01em] uppercase"
-              >WAITING</span
+              id="sync-source"
+              class="font-mono text-[10px] font-semibold text-outline leading-tight relative z-10"
             >
-          </div>
-          <div
-            id="sync-offset"
-            class="font-mono text-[10px] font-semibold text-outline leading-tight relative z-10"
-          ></div>
-          <span class="sync-watch-deco" aria-hidden="true"></span>
-        </button>
-        <!-- Diagnostics disclosure; controls remain mounted during updates -->
-        <div
-          id="sync-tooltip"
-          hidden
-          role="region"
-          aria-label="Clock diagnostics"
-          class="absolute top-full right-0 mt-2 bg-white border-2 border-on-surface p-4 brutalist-shadow-sm font-body text-xs text-on-surface leading-relaxed overflow-y-auto overscroll-contain"
-        >
-          <div id="sync-tooltip-text" class="diagnostics">
-            <h2>Computer clock</h2>
-            <p id="diagnostic-summary" class="diagnostic-lead"></p>
-            <p id="diagnostic-action"></p>
-            <p id="diagnostic-correction"></p>
-            <p id="diagnostic-issue" role="status"></p>
-            <h3>For setting a watch</h3>
-            <p id="diagnostic-watch"></p>
-            <dl>
-              <dt>Estimated timing range</dt>
-              <dd id="diagnostic-total"></dd>
-              <dt>Browser-to-server timing range</dt>
-              <dd id="diagnostic-range"></dd>
-              <dt>Last successful check</dt>
-              <dd id="diagnostic-age"></dd>
-              <dt>Source agreement</dt>
-              <dd id="diagnostic-agreement"></dd>
-            </dl>
-            <button id="sync-recheck" type="button">Check again</button>
-            <details id="clock-help">
-              <summary>How to sync your computer</summary>
-              <label for="clock-help-platform">Instructions for</label>
-              <select id="clock-help-platform">
-                <option value="windows">Windows</option>
-                <option value="macos">macOS</option>
-                <option value="linux">Linux</option>
-                <option value="mobile">Mobile device</option>
-                <option value="unknown">Choose a system</option>
-              </select>
-              <div id="clock-help-content"></div>
-            </details>
-            <details>
-              <summary>Measurement details</summary>
-              <dl>
-                <dt>Upstream reference</dt>
-                <dd id="diagnostic-upstream"></dd>
-                <dt>Selected source</dt>
-                <dd id="diagnostic-source"></dd>
-                <dt>Computer clock comparison uncertainty</dt>
-                <dd id="diagnostic-offset"></dd>
-                <dt>Fastest round trip</dt>
-                <dd id="diagnostic-rtt"></dd>
-                <dd class="metric-help">
-                  Time from sending a request to receiving its timestamp,
-                  including server processing.
-                </dd>
-                <dt>Sample variation</dt>
-                <dd id="diagnostic-jitter"></dd>
-                <dd class="metric-help">
-                  Standard deviation of sample offsets before rejection.
-                  Consistency does not establish UTC accuracy.
-                </dd>
-                <dt>Reference samples</dt>
-                <dd id="diagnostic-samples"></dd>
-                <dt>Time-source checks</dt>
-                <dd id="diagnostic-checks"></dd>
-                <dt>Drift allowance</dt>
-                <dd id="diagnostic-drift"></dd>
-                <dt>Timestamp resolution</dt>
-                <dd id="diagnostic-resolution"></dd>
-                <dt>Visible-tick scheduling</dt>
-                <dd id="diagnostic-render"></dd>
-                <dt>Frame cadence near the tick</dt>
-                <dd id="diagnostic-frames"></dd>
-              </dl>
-              <p>
-                The network range assumes a stable source clock and includes
-                timestamp resolution. It excludes unknown server error relative
-                to UTC. The drift allowance is a model, not a measured hardware
-                guarantee.
-              </p>
-              <p>
-                Callback measurements stop before the screen displays the
-                pixels. Screen refresh and display latency add delay that this
-                website cannot measure.
-              </p>
-              <p>
-                The page corrects its own display; it cannot change your system
-                clock. Use your operating system’s automatic date and time
-                settings to correct that clock, then check again.
-              </p>
-            </details>
-          </div>
+              Computer clock<span id="sync-checking" aria-hidden="true">
+                · checking</span
+              >
+            </div>
+            <div class="sync-reading flex items-center gap-2 relative z-10">
+              <div
+                id="sync-dot"
+                class="w-2.5 h-2.5 bg-yellow-500 flex-shrink-0"
+              ></div>
+              <span
+                id="sync-text"
+                class="font-mono text-xs font-bold tracking-[0.01em] uppercase"
+                >WAITING</span
+              >
+            </div>
+            <div
+              id="sync-offset"
+              class="font-mono text-[10px] font-semibold text-outline leading-tight relative z-10"
+            ></div>
+            <span class="sync-watch-deco" aria-hidden="true"></span>
+          </button>
+          <section
+            id="sync-tooltip"
+            hidden
+            aria-label="Computer clock"
+            class="diagnostics brutalist-shadow-sm"
+          >
+            <div class="panel-nav">
+              <div role="tablist" aria-label="Clock information">
+                <button
+                  id="result-tab"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="result-panel"
+                >
+                  Result
+                </button>
+                <button
+                  id="help-tab"
+                  role="tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                  aria-controls="help-panel"
+                >
+                  Sync help
+                </button>
+                <button
+                  id="details-tab"
+                  role="tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                  aria-controls="details-panel"
+                >
+                  Details
+                </button>
+              </div>
+              <button id="sync-close" aria-label="Close clock information">
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                  <path d="m4 4 12 12M16 4 4 16" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="panel-body">
+              <section
+                id="result-panel"
+                role="tabpanel"
+                aria-labelledby="result-tab"
+                tabindex="0"
+              >
+                <h2
+                  id="diagnostic-result"
+                  aria-live="polite"
+                  aria-atomic="true"
+                ></h2>
+                <p id="diagnostic-action"></p>
+                <div class="watch-advice">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="7.5" />
+                    <path
+                      d="M12 8v4l3 1.5M7.5 6 8 1h8l.5 5M7.5 18l.5 5h8l.5-5"
+                    />
+                  </svg>
+                  <div>
+                    <h3>Setting a watch?</h3>
+                    <p id="diagnostic-watch"></p>
+                  </div>
+                </div>
+              </section>
+
+              <section
+                id="help-panel"
+                role="tabpanel"
+                aria-labelledby="help-tab"
+                hidden
+              >
+                <div id="clock-help">
+                  <div
+                    id="clock-help-platform"
+                    role="group"
+                    aria-label="Instructions for your device"
+                  >
+                    <button data-platform="windows">Windows</button>
+                    <button data-platform="macos">macOS</button>
+                    <button data-platform="linux">Linux</button>
+                    <button data-platform="mobile">Mobile</button>
+                  </div>
+                  <div id="clock-help-content"></div>
+                  <button
+                    id="server-guide"
+                    class="page-link"
+                    data-page="server-settings"
+                  >
+                    Time server settings
+                  </button>
+                </div>
+                <section id="server-settings" hidden>
+                  <button class="back-link" data-back>Sync help</button>
+                  <div id="server-content"></div>
+                </section>
+              </section>
+
+              <section
+                id="details-panel"
+                role="tabpanel"
+                aria-labelledby="details-tab"
+                hidden
+              >
+                <div class="readings">
+                  <button class="page-link" data-page="comparison">
+                    Clock difference
+                    <span id="diagnostic-estimate"></span>
+                  </button>
+                  <button class="page-link" data-page="sources">
+                    Time sources
+                    <span id="diagnostic-source-preview"></span>
+                  </button>
+                  <button class="page-link" data-page="timing">
+                    Timing and accuracy
+                    <span id="diagnostic-total-preview"></span>
+                  </button>
+                </div>
+                <section id="comparison" hidden>
+                  <button class="back-link" data-back>Details</button>
+                  <h2>Clock difference</h2>
+                  <p id="diagnostic-summary"></p>
+                  <p id="diagnostic-correction"></p>
+                  <p id="diagnostic-issue"></p>
+                  <dl>
+                    <dt>Margin of error</dt>
+                    <dd id="diagnostic-offset"></dd>
+                    <dt>Clock precision</dt>
+                    <dd id="diagnostic-resolution"></dd>
+                  </dl>
+                  <p>
+                    If only the hour looks wrong, check your device’s time zone.
+                  </p>
+                </section>
+                <section id="sources" hidden>
+                  <button class="back-link" data-back>Details</button>
+                  <h2>Time sources</h2>
+                  <p id="diagnostic-agreement"></p>
+                  <dl>
+                    <dt>Selected source</dt>
+                    <dd id="diagnostic-source"></dd>
+                    <dt>Source clock</dt>
+                    <dd id="diagnostic-upstream"></dd>
+                  </dl>
+                  <h3>Individual checks</h3>
+                  <ul id="diagnostic-checks"></ul>
+                </section>
+                <section id="timing" hidden>
+                  <button class="back-link" data-back>Details</button>
+                  <h2>Timing and accuracy</h2>
+                  <dl>
+                    <dt>Estimated range for the large clock</dt>
+                    <dd id="diagnostic-total"></dd>
+                    <dt>Browser to server</dt>
+                    <dd id="diagnostic-range"></dd>
+                    <dt>Fastest round trip</dt>
+                    <dd id="diagnostic-rtt"></dd>
+                    <dd class="metric-help">
+                      Time to request and receive a timestamp, including server
+                      processing.
+                    </dd>
+                    <dt>Sample variation</dt>
+                    <dd id="diagnostic-jitter"></dd>
+                    <dd class="metric-help">
+                      Standard deviation before removing outliers. Consistent
+                      readings can still be wrong.
+                    </dd>
+                    <dt>Samples</dt>
+                    <dd id="diagnostic-samples"></dd>
+                    <dt>Drift allowance</dt>
+                    <dd id="diagnostic-drift"></dd>
+                    <dt>Delay before each tick</dt>
+                    <dd id="diagnostic-render"></dd>
+                    <dt>Time between frames</dt>
+                    <dd id="diagnostic-frames"></dd>
+                  </dl>
+                  <p>
+                    The range assumes a stable source clock. It includes
+                    timestamp precision and estimated drift. Unknown errors in
+                    the server’s UTC time and screen delays can add to the
+                    difference.
+                  </p>
+                </section>
+              </section>
+            </div>
+            <div class="panel-footer">
+              <span id="diagnostic-age"></span>
+              <button id="sync-recheck" type="button" aria-keyshortcuts="R">
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                  <path d="M17 3v5h-5M16.5 8a7 7 0 1 0 .2 4" />
+                </svg>
+                <span>Check again</span>
+                <kbd aria-hidden="true">R</kbd>
+              </button>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -265,11 +374,6 @@
     <script
       defer
       src="https://cdn.shaughv.com/js/shaughv-cursor.js?v=2026-10-21.4"
-    ></script>
-    <script
-      defer
-      data-auto
-      src="https://cdn.shaughv.com/js/shaughv-dropdown.js?v=2026-10-21.2"
     ></script>
     <script
       defer

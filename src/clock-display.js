@@ -12,8 +12,8 @@ import {
   getUtcOffsetString,
 } from "./timezone.js";
 import { SecondScheduler } from "./second-scheduler.js";
-import { describeClock, duration } from "./diagnostics.js";
-import { mountClockHelp } from "./clock-help.js";
+import { describeClock } from "./diagnostics.js";
+import { mountClockPanel, updateClockPanel } from "./clock-panel.js";
 import { mountHands, mountStatusWatch } from "./watches/display.js";
 
 export class ClockDisplay {
@@ -50,7 +50,6 @@ export class ClockDisplay {
     this.animateCheck = mountStatusWatch(
       document.querySelector(".sync-watch-deco"),
     );
-    mountClockHelp(document, navigator);
 
     // 12/24 toggle
     if (this.els.toggle) {
@@ -75,37 +74,12 @@ export class ClockDisplay {
       this.animateCheck(e.detail.status === "syncing");
     });
 
-    const syncBtn = document.getElementById("sync-btn");
-    const panel = document.getElementById("sync-tooltip");
-    const container = document.getElementById("sync-container");
-    const setOpen = (open) => {
-      panel.hidden = !open;
-      syncBtn.setAttribute("aria-expanded", String(open));
-      if (open) this._updateSyncStatus();
-    };
-    syncBtn.addEventListener("click", () => setOpen(panel.hidden));
-    const dismissOutside = (event) => {
-      if (panel.hidden) return;
-      // The dropdown's page-rendered menu lives outside the diagnostics panel.
-      const dropdown = container.querySelector('[role="combobox"]');
-      const menuId = dropdown?.getAttribute("aria-controls");
-      const menu = menuId ? document.getElementById(menuId) : null;
-      const path = event.composedPath();
-      if (!path.includes(container) && !path.includes(menu)) {
-        setOpen(false);
-      }
-    };
-    // A tap on non-interactive text can end without a click on mobile WebKit.
-    document.addEventListener("pointerdown", dismissOutside);
-    document.addEventListener("click", dismissOutside);
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !panel.hidden) {
-        setOpen(false);
-        syncBtn.focus();
-      }
-    });
-    document.getElementById("sync-recheck").addEventListener("click", () => {
-      this.sync.sync({ crossCheck: true });
+    mountClockPanel({
+      refresh: () => this._updateSyncStatus(),
+      recheck: () => {
+        if (this.sync.status !== "syncing")
+          this.sync.sync({ crossCheck: true });
+      },
     });
     this._updateSyncStatus();
 
@@ -249,86 +223,6 @@ export class ClockDisplay {
         : copy.fresh && !checking
           ? "green"
           : "yellow";
-    if (!panelOpen) return;
-    set("diagnostic-summary", copy.summary);
-    set("diagnostic-action", copy.action);
-    set("diagnostic-correction", copy.correction);
-    set("diagnostic-watch", copy.watch);
-    set("diagnostic-issue", info.issue);
-    set(
-      "diagnostic-range",
-      info.hasReference
-        ? `±${duration(info.networkUncertainty)}${info.sampleAge > info.age ? " from the tighter previous measurement, confirmed by the latest check" : " at the latest check"}`
-        : "Not measured",
-    );
-    set(
-      "diagnostic-age",
-      info.age === null
-        ? "No successful check yet"
-        : copy.fresh
-          ? `${Math.floor(info.age / 1000)} seconds ago`
-          : "Previous reference awaiting verification",
-    );
-    set("diagnostic-agreement", copy.agreement);
-    set("diagnostic-source", info.endpoint?.name || "None");
-    set(
-      "diagnostic-upstream",
-      info.upstream
-        ? `${info.upstream.name} · ±${duration(info.upstreamUncertainty)} upstream range, including NTP path and reported root uncertainty`
-        : "No measured upstream range is available for this source.",
-    );
-    set(
-      "diagnostic-total",
-      copy.fresh
-        ? `±${duration(info.uncertainty)} including measured transfer ranges and drift allowance`
-        : "Awaiting a fresh measurement",
-    );
-    set("diagnostic-rtt", duration(info.rtt));
-    set("diagnostic-jitter", duration(info.jitter));
-    set(
-      "diagnostic-offset",
-      copy.fresh
-        ? `±${Math.ceil(info.offsetUncertainty)} ms including the reference range, device clock resolution, and time to read the clock`
-        : "Awaiting a fresh measurement",
-    );
-    set(
-      "diagnostic-samples",
-      info.hasReference
-        ? `${info.samplesUsed} of ${info.samplesTotal} accepted; ${info.samplesRejected} rejected`
-        : "Not measured",
-    );
-    set(
-      "diagnostic-drift",
-      info.hasReference
-        ? `${duration(info.driftAllowance)} since measurement (100 ppm allowance, plus any applied correction). ${info.drift?.active ? `Measured rate correction ${(info.drift.rate * 1e6).toFixed(1)} ppm; historical model, not hardware calibration.` : `No rate correction: no validated drift model yet (${info.drift?.samples || 0} measurements).`}`
-        : "Not measured",
-    );
-    set(
-      "diagnostic-resolution",
-      `Timing floor ${duration(info.resolution)}; device clock floor ${duration(info.wallResolution)}`,
-    );
-    set(
-      "diagnostic-checks",
-      info.checks
-        .map(
-          (check) =>
-            `${check.endpoint.name}: ${check.error ? "unavailable or inconsistent" : `±${duration(check.uncertainty)}, checked ${Math.floor(Math.max(0, this.sync.monotonic() - check.measuredAt) / 1000)} s ago`}${info.rejectedSources?.includes(check.endpoint.name) ? " — excluded by majority agreement" : ""}${check.endpoint.observeOnly ? " — leap-smearing service; never used to set this clock" : ""}`,
-        )
-        .join(" · ") || "Not checked yet",
-    );
-    set(
-      "diagnostic-render",
-      metrics.callbackLateness
-        ? `${duration(metrics.callbackLateness.median)} median / ${duration(metrics.callbackLateness.p95)} p95 callback lateness`
-        : "Collecting visible ticks",
-    );
-    set(
-      "diagnostic-frames",
-      metrics.frameCadence
-        ? `${duration(metrics.frameCadence.median)} median between sampled frames`
-        : "Collecting frames",
-    );
-    document.getElementById("sync-recheck").disabled =
-      info.status === "syncing";
+    if (panelOpen) updateClockPanel(info, copy, metrics, this.sync.monotonic());
   }
 }

@@ -38,45 +38,90 @@ function deviceRange(offset, uncertainty) {
 function deviceAdvice(info, fresh) {
   if (!fresh) {
     if (info.status === "syncing")
-      return "Wait for the current check to finish.";
+      return {
+        result: "Checking your clock…",
+        action: info.hasReference
+          ? "The large clock is using the last reading while we check again."
+          : "The large clock shows your device time until we can compare it with network time.",
+      };
     if (info.status === "conflict")
-      return "Check again before adjusting the computer. The time sources give conflicting readings.";
-    return "Check your connection and run a fresh check before adjusting the computer.";
+      return {
+        result: "The time sources disagree",
+        action:
+          "Leave your clock as it is. Check again in a minute to see if the readings agree.",
+      };
+    return {
+      result: info.hasReference
+        ? "This reading is out of date"
+        : "We couldn’t check your clock",
+      action: info.hasReference
+        ? "The large clock is using an earlier reading. Check your connection and try again."
+        : "You’re seeing your device time. Check your connection and try again.",
+    };
   }
   if (info.agreeingNtp < 2 || info.rejectedSources.length)
-    return "Check again before adjusting the computer. Look for fresh, consistent readings from both Cloudflare and NIST.";
+    return {
+      result: "Let’s double-check",
+      action: info.rejectedSources.length
+        ? "One reading didn’t match. Check again before adjusting your clock."
+        : "We’re missing a reading. Check again before adjusting your clock.",
+    };
   const magnitude = Math.abs(info.offset);
   const minimum = magnitude - info.offsetUncertainty;
   const maximum = magnitude + info.offsetUncertainty;
   if (maximum <= 100)
-    return "The entire measured range is within a tenth of a second. Leave automatic time enabled for everyday use.";
+    return {
+      result: "Your clock looks good",
+      action:
+        "It’s within a tenth of a second of internet time. No changes needed.",
+    };
   if (minimum <= 0)
-    return "The range is too wide to tell whether the computer needs a correction. Keep this tab visible and check again on a steady connection.";
+    return {
+      result: "The result is unclear",
+      action:
+        "We can’t tell if your clock is fast or slow. Try again on a steadier connection.",
+    };
   const corroborated = Math.min(
     minimum,
     Math.sign(info.offset) * info.corroboratedMinimum,
   );
+  const result = info.offset > 0 ? "Your clock is slow" : "Your clock is fast";
   if (corroborated >= 1000)
-    return "Even the closest end of the measured range is at least one second off. Run your operating system’s automatic time sync now, then select Check again.";
+    return {
+      result,
+      action:
+        "It’s off by at least one second. Follow Sync help, then check again.",
+    };
   const repeated = Math.sign(info.offset) * info.repeatedMinimum;
   if (Math.min(corroborated, repeated) >= 100)
-    return "Two checks at least 45 seconds apart put the computer at least a tenth of a second off in the same direction. Run your operating system’s automatic time sync, then select Check again to measure the change.";
+    return {
+      result,
+      action: "Two checks confirmed it. Follow Sync help, then check again.",
+    };
   if (corroborated >= 100)
-    return "Leave this tab visible for the next minute’s check. If it confirms this difference, use your operating system’s automatic time sync.";
-  return "The reference ranges still allow an error under a tenth of a second. Keep automatic time enabled and check again in a minute.";
+    return {
+      result:
+        info.offset > 0 ? "Your clock may be slow" : "Your clock may be fast",
+      action:
+        "Keep this tab open for the next minute. We’ll check again to be sure.",
+    };
+  return {
+    result: "Your clock is close",
+    action:
+      "The difference may be under a tenth of a second. Leave automatic time on.",
+  };
 }
 
 function watchAdvice(info, fresh, metrics) {
-  if (!fresh)
-    return "Wait for a fresh, consistent check before setting a watch.";
+  if (!fresh) return "Wait for a fresh reading before setting your watch.";
   if (!info.upstream || info.agreeingNtp < 2 || info.rejectedSources.length)
-    return "For a precise setting, check again until both network time references agree.";
+    return "Wait for the time sources to agree before setting your watch.";
   if (info.uncertainty > 100)
-    return "The reference has over 100 ms of timing uncertainty. Check again on a steadier connection before using a tick.";
+    return "Before setting a watch, check again on a steadier connection.";
   const ticks = metrics?.callbackLateness;
   if (ticks?.count >= 5 && ticks.p95 > 100)
-    return `Recent second changes ran late (95th percentile ${duration(ticks.p95)}). Keep this tab in the foreground and wait for steadier ticks before setting a watch.`;
-  return "Use the change to the next second on the large clock. Screen refresh, display latency, and your reaction time add to the reference uncertainty.";
+    return "Recent ticks ran late. Keep this tab visible and wait before setting your watch.";
+  return "Start your watch as the digits change to the next second.";
 }
 
 export function describeClock(info, metrics) {
@@ -93,8 +138,8 @@ export function describeClock(info, metrics) {
   if (fresh) {
     const range = deviceRange(info.offset, info.offsetUncertainty);
     summary = zero
-      ? `An on-time clock fits this measurement. The range is ${range}.`
-      : `Your computer clock appears ${difference}. The range is ${range}.`;
+      ? `The range includes an on-time clock. Your device could be anywhere from ${range}.`
+      : `Your device looks ${difference}. The estimated range is ${range}.`;
     if (info.agreement !== "agree" || !info.upstream)
       summary += ` Relative to ${info.endpoint.name}.`;
     if (!info.upstream)
@@ -116,11 +161,11 @@ export function describeClock(info, metrics) {
               ? "Within measurement range"
               : difference,
     summary,
-    action: deviceAdvice(info, fresh),
+    ...deviceAdvice(info, fresh),
     correction: fresh
-      ? "The large clock already uses the network correction."
+      ? "The large clock uses network time. This page can’t change your device settings."
       : info.hasReference
-        ? "The large clock is advancing from the previous reference."
+        ? "The large clock is using the last successful check."
         : "The large clock is showing your device time.",
     watch: watchAdvice(info, fresh, metrics),
     agreement: describeAgreement(info),

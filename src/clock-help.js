@@ -20,8 +20,8 @@ export const CLOCK_HELP = {
   windows: {
     title: "Windows",
     steps: [
-      "Open Settings → Time & language → Date & time and enable Set time automatically.",
-      "Under Additional settings, select Sync now. Wait for Windows to confirm the sync, then return here and select Check again.",
+      "In Settings → Time & language, open Date & time and turn on Set time automatically.",
+      "Select Sync now under Additional settings. Then check again here.",
     ],
     services: [
       {
@@ -43,8 +43,8 @@ export const CLOCK_HELP = {
   macos: {
     title: "macOS",
     steps: [
-      "Open System Settings → General → Date & Time. Turn on Set time and date automatically (the wording varies slightly by macOS version).",
-      "Allow automatic synchronization to settle, then return here and select Check again.",
+      "In System Settings, open General and choose Date & Time.",
+      "Turn on automatic date and time. Then check again here.",
     ],
     services: [
       {
@@ -66,8 +66,8 @@ export const CLOCK_HELP = {
   linux: {
     title: "Linux",
     steps: [
-      "Enable Automatic Date & Time in your desktop settings first. Linux distributions use different synchronization services; a browser cannot detect which service is running.",
-      "Check your distribution’s documentation or run the read-only commands below. Configure the service already in use; do not enable a competing time service.",
+      "Open Date & Time in Settings. Turn on automatic date and time.",
+      "Wait a moment and check again here.",
     ],
     code: "timedatectl status\nsystemctl is-active systemd-timesyncd chronyd chrony",
     services: [
@@ -93,56 +93,70 @@ export const CLOCK_HELP = {
   mobile: {
     title: "Mobile device",
     steps: [
-      "Enable automatic date and time in your device settings. iOS and most Android settings do not offer a custom NTP server field. Return here and select Check again.",
-      "If you are viewing instructions for a different computer, select its operating system above.",
+      "Open Settings and search for Date & Time.",
+      "Turn on automatic date and time. Then check again here.",
     ],
     links: [],
   },
   unknown: {
     title: "Choose your operating system",
     steps: [
-      "We could not reliably identify this operating system. Select Windows, macOS, or Linux above to see the relevant instructions.",
+      "Choose your device above to see how to set its clock automatically.",
     ],
     links: [],
   },
 };
 
 export function mountClockHelp(document, nav) {
-  const select = document.getElementById("clock-help-platform");
+  const systems = document.querySelectorAll("[data-platform]");
   const content = document.getElementById("clock-help-content");
-  if (!select || !content) return;
-  select.value = detectPlatform(nav);
-  document.defaultView?.ShaughvDropdown?.enhance(select)?.refresh();
-  const render = () => {
-    const help = CLOCK_HELP[select.value] || CLOCK_HELP.unknown;
+  const server = document.getElementById("server-content");
+  const guide = document.getElementById("server-guide");
+
+  function render(platform) {
+    const help = CLOCK_HELP[platform];
+    for (const system of systems) {
+      system.setAttribute(
+        "aria-pressed",
+        String(system.dataset.platform === platform),
+      );
+    }
     content.replaceChildren();
-    const add = (tag, text, parent = content) => {
+    server.replaceChildren();
+    const add = (parent, tag, text) => {
       const node = document.createElement(tag);
       node.textContent = text;
       parent.append(node);
       return node;
     };
-    add("h3", help.title);
-    const list = add("ol", "");
-    help.steps.forEach((step) => add("li", step, list));
-    if (help.code) add("pre", help.code);
-    for (const service of help.services || []) {
-      const detail = add("details", "");
-      add("summary", service.title, detail);
-      add("p", service.text, detail);
-      if (service.code) add("pre", service.code, detail);
+    const list = add(content, "ol", "");
+    help.steps.forEach((step) => add(list, "li", step));
+    guide.hidden = !help.services;
+    if (help.services) {
+      add(server, "h2", help.title + " time server");
+      if (help.code) {
+        add(
+          server,
+          "p",
+          "Use these commands to identify your current time service. Configure only the one already running.",
+        );
+        add(server, "pre", help.code);
+      }
+      for (const service of help.services) {
+        if (help.services.length > 1) add(server, "h3", service.title);
+        add(server, "p", service.text);
+        if (service.code) add(server, "pre", service.code);
+      }
+      for (const [label, url] of help.links) {
+        const link = add(server, "a", label);
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
     }
-    for (const [label, url] of help.links) {
-      const link = add("a", label);
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-    }
-    add(
-      "p",
-      "This comparison uses UTC. If the clock check looks good but the displayed hour is wrong, check your device’s time zone.",
-    );
-  };
-  select.addEventListener("change", render);
-  render();
+  }
+  for (const system of systems) {
+    system.addEventListener("click", () => render(system.dataset.platform));
+  }
+  render(detectPlatform(nav));
 }

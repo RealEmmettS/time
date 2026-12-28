@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.10.0] - 2026-12-28
+
+- Read a plain-language clock result, get sync help for your device, or check one set of measurements at a time. The card keeps the clock and Check again visible without dropdowns.
+- Press R with the card open or closed to run a fresh time check without reloading the page.
+
 ## [0.9.0] - 2026-12-28
 
 - Keep the clock card steady as its status changes. The strap reveals a stopwatch that turns throughout each check, then folds back into place. Reduced motion keeps the illustration still.

@@ -324,28 +324,135 @@
     padding-block: 0.375rem;
     row-gap: 0.125rem;
   }
+}
 
+/* Reserve space once on opening, independent of the selected tab or reading. */
+.clock-page {
+  --panel-width: min(
+    22rem,
+    100vw - var(--safe-left) - var(--safe-right) - 2 * var(--gutter)
+  );
+  --usable-height: calc(
+    100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+  --panel-height: min(19.5rem, max(12rem, var(--usable-height) - 19rem));
+}
+#sync-container {
+  display: flex;
+  justify-content: flex-end;
+}
+#sync-frame {
+  position: relative;
+  flex: none;
+  width: 100%;
+}
+#sync-frame:has([aria-expanded="true"]) {
+  width: var(--panel-width);
+}
+#sync-tooltip {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: 0;
+  width: var(--panel-width);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(
+    var(--panel-height),
+    var(--usable-height) - 100% - 2 * var(--gutter) - 6px
+  );
+  color: var(--color-on-surface);
+  background: white;
+  border: 2px solid;
+  overflow: hidden;
+  user-select: text;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#sync-tooltip[hidden],
+#sync-tooltip [hidden] {
+  display: none;
+}
+/* On phones keep the time below the card. Wide screens have room beside it. */
+@media (max-width: 799px) {
+  #sync-container:has([aria-expanded="true"]) ~ .clock-main {
+    padding-top: calc(var(--panel-height) + 1rem);
+  }
+}
+@media (min-width: 800px) {
+  #sync-container:has([aria-expanded="true"]) ~ .clock-main {
+    padding-inline: 4% calc(var(--panel-width) + var(--gutter) + 2rem);
+  }
+}
+@media (max-width: 799px) and (max-height: 660px) {
+  #sync-container:has([aria-expanded="true"]) ~ .clock-main {
+    --face-gap: 0.4rem;
+    padding-block: calc(var(--panel-height) + 0.75rem) 0.25rem;
+  }
+  #sync-container:has([aria-expanded="true"])
+    ~ .clock-main
+    .clock-badges
+    > div {
+    padding: 0.125rem 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+@media (orientation: landscape) and (min-width: 480px) and (max-height: 540px) {
+  .clock-page {
+    --panel-width: clamp(16.5rem, 52vw, 22rem);
+    --panel-height: min(19.5rem, var(--usable-height) - 6rem);
+  }
+  #sync-container {
+    justify-content: center;
+  }
+  #sync-container:has([aria-expanded="true"]) {
+    grid-area: auto;
+    position: absolute;
+    right: calc(var(--safe-right) + var(--gutter));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    width: var(--panel-width);
+  }
   #sync-container #sync-tooltip {
-    inset: auto auto calc(100% + 0.625rem) 50%;
-    transform: translateX(-50%);
-    margin: 0;
-    max-height: min(20rem, 52dvh);
+    top: auto;
+    bottom: calc(100% - 2px);
+    height: var(--panel-height);
+  }
+  #sync-container:has([aria-expanded="true"]) ~ .clock-main,
+  #sync-container:has([aria-expanded="true"]) ~ .clock-footer {
+    margin-right: calc(var(--panel-width) + 1rem);
+    padding: 0;
+  }
+  .clock-main .clock-badges {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #sync-container:has([aria-expanded="true"]) ~ .clock-footer {
+    flex-wrap: wrap;
+    justify-content: space-around;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clock-main {
+    transition: padding 220ms cubic-bezier(0.22, 0.72, 0.28, 1);
+  }
+  #sync-frame {
+    transition: width 190ms cubic-bezier(0.2, 0.75, 0.26, 1);
+  }
+  #sync-tooltip {
+    animation: clock-panel-in 170ms ease-out;
+  }
+  @keyframes clock-panel-in {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 0 10%);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
   }
 }
 
-/* Diagnostics retain the clock's existing type, borders, and square controls. */
-#sync-tooltip {
-  width: min(
-    20rem,
-    calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--gutter))
-  );
-  max-height: min(24rem, 42vh);
-  max-height: min(24rem, 42dvh);
-}
-
-#sync-tooltip[hidden] {
-  display: none;
-}
 #sync-btn {
   --watch-space: 3.75rem;
   width: 100%;
@@ -413,102 +520,319 @@
 .status-unit {
   margin-inline-start: 0.12em;
 }
-.diagnostics {
-  user-select: text;
-}
-.diagnostics h2,
-.diagnostics h3,
-.diagnostics dt {
+/* Navigation and the primary action stay visible while the reading area scrolls. */
+.diagnostics button {
   font-weight: 700;
-  margin-top: 1rem;
+  cursor: pointer;
+  user-select: none;
+}
+.diagnostics svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+#sync-btn:focus-visible {
+  outline: 3px solid var(--color-on-surface);
+  outline-offset: 3px;
+}
+.diagnostics :focus-visible {
+  outline: 2px solid var(--color-accent-dark);
+  outline-offset: -2px;
+}
+.panel-nav,
+.panel-footer {
+  display: flex;
+  align-items: center;
+}
+.panel-nav {
+  border-bottom: 1px solid #d1d4d3;
+}
+.panel-nav [role="tablist"] {
+  flex: 1;
+  display: flex;
+}
+.panel-nav button {
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
+.panel-nav [role="tab"] {
+  flex: 1;
+  position: relative;
+  color: #585c5b;
+}
+.panel-nav [aria-selected="true"] {
+  color: var(--color-on-surface);
+}
+.panel-nav [aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0.625rem;
+  right: 0.625rem;
+  height: 4px;
+  background: var(--color-accent);
+}
+#sync-close {
+  width: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid #d1d4d3;
+}
+.panel-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.875rem 1rem;
 }
 .diagnostics h2 {
-  margin-top: 0;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.diagnostics :is(h3, dt) {
+  font-weight: 700;
+  margin-top: 0.85rem;
 }
 .diagnostics p {
-  margin-top: 0.5rem;
+  margin-top: 0.35rem;
 }
-.diagnostic-lead {
-  font-size: 1rem;
-  line-height: 1.4;
-  font-weight: 600;
+.diagnostics p,
+.diagnostics dd,
+.diagnostics li {
+  color: #414544;
 }
-.diagnostics dd {
-  margin-top: 0.25rem;
-}
-.diagnostics .metric-help {
-  color: #555;
-}
-.diagnostics details {
-  margin-top: 1rem;
-  border-top: 1px solid #bbb;
+.watch-advice {
+  display: flex;
+  gap: 0.5rem;
+  border-top: 1px dashed #b8bcbb;
+  margin-top: 0.825rem;
   padding-top: 0.75rem;
 }
-.diagnostics summary {
-  cursor: pointer;
-  font-weight: 700;
+.watch-advice svg {
+  flex: none;
+  margin-top: 0.05rem;
 }
-.diagnostics button {
-  border: 2px solid #2d2f2f;
-  padding: 0.5rem 0.75rem;
-  margin-top: 1rem;
-  font-weight: 700;
-  cursor: pointer;
+.watch-advice h3 {
+  margin: 0;
 }
-.diagnostics button:disabled {
-  opacity: 0.5;
+.watch-advice p {
+  margin-top: 0.1rem;
+}
+.panel-footer {
+  justify-content: space-between;
+  gap: 0.375rem;
+  padding: 0.625rem 1rem;
+  border-top: 1px solid #d1d4d3;
+  background: var(--color-surface);
+}
+#diagnostic-age {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 550;
+  color: #515554;
+}
+#sync-recheck {
+  flex: none;
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  min-width: 8.25rem;
+  background: var(--color-accent);
+  border: 2px solid;
+  box-shadow: 2px 2px var(--color-on-surface);
+}
+#sync-recheck:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+#sync-recheck[aria-disabled="true"] {
   cursor: wait;
+  background: white;
+  color: #515554;
 }
-.diagnostics button:focus-visible,
-.diagnostics summary:focus-visible,
-#sync-btn:focus-visible {
-  outline: 3px solid #2d2f2f;
-  outline-offset: 3px;
+#sync-recheck:focus-visible {
+  outline-offset: 2px;
+}
+#sync-recheck kbd {
+  display: none;
+  font: 600 0.6875rem/1.25 var(--font-mono);
+  border: 1px solid currentColor;
+  border-bottom-width: 2px;
+  padding: 0 0.25rem;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 360px) and (min-height: 420px) {
+  #sync-recheck kbd {
+    display: block;
+  }
+  #sync-recheck {
+    min-width: 9.625rem;
+  }
 }
 #diagnostic-issue:empty {
   display: none;
 }
 
-/* Optional local-clock help, shown for one operating system at a time. */
-#clock-help {
-  --dropdown-accent: var(--color-accent-dark);
-  --dropdown-foreground: var(--color-on-surface);
-  --dropdown-surface: white;
-  --dropdown-radius: 0px;
-  --dropdown-width: 100%;
-  --dropdown-space: 8px;
+/* In-place detail pages, with a direct path back to the list. */
+.readings {
+  margin: -0.75rem -1rem;
 }
-
-#clock-help label {
+.page-link,
+.back-link {
   display: block;
-  margin-top: 0.75rem;
+  position: relative;
+  text-align: left;
 }
-#clock-help select {
+.page-link {
   width: 100%;
-  border: 1px solid #2d2f2f;
-  background: white;
-  padding: 0.5rem;
-  margin-top: 0.25rem;
+  padding: 0.66rem 2rem 0.66rem 1rem;
+  font-size: 0.9375rem;
+}
+.page-link + .page-link {
+  border-top: 1px solid #d1d4d3;
+}
+.page-link span {
+  display: block;
+  color: #525655;
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+.back-link {
+  margin-top: -0.5rem;
+  margin-bottom: 0.25rem;
+  padding: 0.55rem 0.75rem 0.55rem 1.125rem;
+  color: var(--color-accent-dim);
+}
+.page-link::after,
+.back-link::before {
+  content: "";
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  right: 1.125rem;
+  top: 50%;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+.back-link::before {
+  left: 0.25rem;
+  transform: translateY(-50%) rotate(-135deg);
+}
+.diagnostics dd {
+  margin-top: 0.15rem;
+}
+.diagnostics .metric-help {
+  font-size: 0.8125rem;
+  color: #575b5a;
+}
+#diagnostic-checks li {
+  padding-block: 0.4rem;
+  border-bottom: 1px solid #d1d4d3;
+}
+#clock-help-platform {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.9fr 1fr;
+  border: 1px solid;
+  margin-bottom: 0.5rem;
+}
+#clock-help-platform button {
+  font-size: 0.8125rem;
+  min-height: 2.25rem;
+}
+#clock-help-platform button + button {
+  border-left: 1px solid var(--color-on-surface);
+}
+#clock-help-platform [aria-pressed="true"] {
+  background: var(--color-on-surface);
+  color: white;
+}
+#clock-help-platform [aria-pressed="true"]:focus-visible {
+  outline-color: var(--color-accent);
+  outline-offset: -4px;
 }
 #clock-help ol {
   list-style: decimal;
-  padding-left: 1.25rem;
+  padding-left: 1.4rem;
 }
-#clock-help li {
-  margin-top: 0.75rem;
+#clock-help li::marker {
+  font-weight: 700;
 }
-#clock-help pre {
+#clock-help li + li {
+  margin-top: 0.25rem;
+}
+#server-guide {
+  margin-top: 0.5rem;
+  padding: 0.5rem 1.6rem 0.25rem 0;
+  font-size: 0.875rem;
+  border-top: 1px solid #d1d4d3;
+}
+#server-content pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  padding: 0.75rem;
-  background: #f6f6f6;
+  font-size: 0.8125rem;
+  padding: 0.625rem;
+  background: var(--color-surface);
   margin-top: 0.5rem;
 }
-#clock-help a {
+#server-content a {
   display: block;
   text-decoration: underline;
-  margin-top: 0.5rem;
+  margin-top: 0.625rem;
+}
+@media (hover: hover) {
+  .diagnostics button:not([aria-pressed="true"], #sync-recheck):hover {
+    background: var(--color-surface);
+  }
+  #sync-recheck:not([aria-disabled="true"]):hover {
+    background: #00ea3a;
+  }
+}
+@media (max-width: 359px), (max-height: 420px) {
+  .panel-body {
+    padding: 0.75rem;
+  }
+  .readings {
+    margin-inline: -0.75rem;
+  }
+  .panel-footer {
+    padding: 0.5rem 0.75rem;
+  }
+  .panel-nav button {
+    font-size: 0.8125rem;
+  }
+  #diagnostic-age {
+    font-size: 0.6875rem;
+  }
+  #sync-recheck {
+    min-width: 7.5rem;
+  }
+}
+
+/* Keep the plain-language result together even on short screens. */
+@media (max-height: 600px) and (max-width: 799px), (max-height: 380px) {
+  .panel-body {
+    padding-block: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .panel-nav button {
+    min-height: 2.5rem;
+  }
+  .panel-footer {
+    padding-block: 0.375rem;
+  }
+  .diagnostics h2 {
+    font-size: 1.0625rem;
+  }
+  .watch-advice {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+  }
+  .watch-advice h3 {
+    display: none;
+  }
 }

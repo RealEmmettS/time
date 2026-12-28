@@ -13,7 +13,8 @@ The page estimates the difference between a time server and the browser's elapse
 - Conflicting sources or ambiguous samples are reported instead of silently publishing a new reference.
 - The background watch follows the same corrected second as the digits. The small stopwatch turns throughout each check and settles when a result arrives.
 - The visible tick is scheduled at corrected second boundaries using foreground animation frames.
-- The diagnostics explain computer-clock difference, both network paths, upstream uncertainty, freshness, source agreement, and browser scheduling. OS-specific setup help shows Windows, macOS, or Linux instructions one at a time.
+- Open the computer clock card for a plain-language result, device-specific sync instructions, or details about time sources and accuracy. Use the arrow keys to move between tabs and Escape to close.
+- Press **R** from the clock page or select **Check again** to resync the display. Both run a full time check without reloading the page or changing the system clock.
 - The existing responsive clock, timezone handling, branding, and saved 12/24-hour preference are preserved.
 
 The reported reference range includes the browser path, the selected provider’s NTP path, its reported root uncertainty, and elapsed drift allowance. Public HTTP fallback sources have unknown UTC error. Physical screen latency also affects the visible tick. See [METHODOLOGY.md](METHODOLOGY.md) for assumptions and [VALIDATION.md](VALIDATION.md) for measured results.
